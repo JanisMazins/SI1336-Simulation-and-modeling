@@ -105,7 +105,7 @@ def e_21a():
 def e_21b():
     steps = 100
     v0 = (0,0)
-    r0 = -100
+    r0 = 0.5
     a = 3
     c = 4
     m = 128
@@ -227,7 +227,7 @@ def e_21e():
 
     plt.figure("Distance RMS")
     plt.plot(N_list, R2_rms_list, label="<R^2>^-(1/2)")
-    plt.plot(N_list, f(N_list), label=f"y = e^[{round(b, 2)}]*N^[{round(m, 2)}]")
+    #plt.plot(N_list, f(N_list), label=f"y = e^[{round(b, 2)}]*N^[{round(m, 2)}]")
     plt.xlabel("N")
     plt.ylabel("Distance")
     plt.legend()
@@ -258,9 +258,9 @@ def test_self_avoiding():
 
 if __name__ == "__main__":
     #e_21a()
-    #e_21b()
+    e_21b()
     #e_21c()
     #e_21d()
-    e_21e()
+    #e_21e()
     #test_random()
     #test_self_avoiding()

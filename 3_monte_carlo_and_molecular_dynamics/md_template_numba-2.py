@@ -38,7 +38,7 @@ N_OUTPUT_HEAT_CAP = 1000
 N_STEPS_THERMO = 10
 
 # Lower (increase) this if the size of the disc is too large (small) when running run_animate()
-DISK_SIZE = 750
+DISK_SIZE = 200
 
 class MDsimulator:
 
@@ -109,6 +109,7 @@ class MDsimulator:
         self.ekinList = []
         self.epotList = []
         self.etotList = []
+        self.virialList = []
         self.startStepForAveraging = startStepForAveraging
         self.step = 0
         self.Epot = 0
@@ -213,6 +214,7 @@ class MDsimulator:
         self.outt.append(t)
         self.ekinList.append(self.Ekin)
         self.epotList.append(self.Epot)
+        self.virialList.append(self.Virial)
         self.etotList.append(self.Epot + self.Ekin)
         if self.step >= self.startStepForAveraging and self.step % N_OUTPUT_HEAT_CAP == 0:
             EkinAv  = self.sumEkin/(self.step + 1 - self.startStepForAveraging)
@@ -282,20 +284,20 @@ class MDsimulator:
 
 
 def e_32a():
-    S = MDsimulator(numStepsPerFrame=100, nsteps=2*10**4, T=1, dt=0.02) #0.025 är gräns
+    S = MDsimulator(numStepsPerFrame=100, nsteps=5*10**4, T=1, dt=0.025) #0.025 är gräns
     S.simulate_animate()
     S.plot_energy()
 
 def e_32b():
-    S = MDsimulator(numStepsPerFrame=100, nsteps=2*10**4, T=0.2, dt=0.01)
-    S.simulate()
+    S = MDsimulator(numStepsPerFrame=100, nsteps=2*10**4, T=1, dt=0.01, using_thermostat=True, thermostat_step=1000, initial_spacing=1.12)
+    S.simulate_animate()
     S.plot_energy()
 
 def e_32c():
     numStepsPerFrame = 100
     T = 1
     dt = 0.01
-    nsteps = 10**5
+    nsteps = 10**4
 
     k = 50
 
@@ -305,33 +307,120 @@ def e_32c():
 
     for i in range(k):    
         print(f"k={i}/{k}")
-        S = MDsimulator(numStepsPerFrame=numStepsPerFrame, nsteps=nsteps, T=T, dt=dt)#using_thermostat=True, thermostat_step=1000)
+        S = MDsimulator(numStepsPerFrame=numStepsPerFrame, nsteps=nsteps, T=T, dt=dt, using_thermostat=True, thermostat_step=1000)
         S.simulate()
         avg_kin.append(sum(S.ekinList)/len(S.ekinList))
         avg_pot.append(sum(S.epotList)/len(S.epotList))
         avg_tot.append(sum(S.etotList)/len(S.etotList))
         S.clear_energy_potential()
+
+    fig, ax = plt.subplots(1, 3, figsize=(15, 6), constrained_layout=True)
     
-    plt.figure(f"Kinetic energy for T={T}")
-    plt.plot([i for i in range(k)], avg_kin, label="kinetic energy")
-    plt.axhline(y=sum(avg_kin)/len(avg_kin), label="average kinetic energy")
-    plt.legend()
+    ax[0].set_title(f"Kinetic energy for T={T}")    
+    ax[0].plot([i for i in range(k)], avg_kin, label="kinetic energy")
+    ax[0].axhline(y=sum(avg_kin)/len(avg_kin), color="red", label=f"y={sum(avg_kin)/len(avg_kin)}")
+    ax[0].legend()
 
-    plt.figure(f"Potential energy for T={T}")
-    plt.plot([i for i in range(k)], avg_pot, label="potential energy")
-    plt.axhline(y=sum(avg_pot)/len(avg_pot), label="average potential energy")
-    plt.legend()
+    ax[1].set_title(f"Potential energy for T={T}")
+    ax[1].plot([i for i in range(k)], avg_pot, label="potential energy")
+    ax[1].axhline(y=sum(avg_pot)/len(avg_pot), color="red", label=f"y={sum(avg_pot)/len(avg_pot)}")
+    ax[1].legend()
 
-    plt.figure(f"Total energy for T={T}")
-    plt.plot([i for i in range(k)], avg_tot, label="total energy")
-    plt.axhline(y=sum(avg_tot)/len(avg_tot), label="average total energy")
-    plt.legend()
+    ax[2].set_title(f"Total energy for T={T}")
+    ax[2].plot([i for i in range(k)], avg_tot, label="total energy")
+    ax[2].axhline(y=sum(avg_tot)/len(avg_tot), color="red", label=f"y={sum(avg_tot)/len(avg_tot)}")
+    ax[2].legend()
 
+    plt.tight_layout()
     plt.show()
 
+def e_32d():
+    numStepsPerFrame = 1
+    T_list_log = np.logspace(-1, 0, 10)
+    T_list_lin = np.linspace(10**-1, 1, 10)
+    T_list = np.unique(np.sort(np.concatenate((T_list_log, T_list_lin))))
+    
+    dt = 0.01
+    nsteps = 10**4
+    N0 = 400
 
+    k = 10
+
+    Cv_list = []
+
+    for T in T_list:
+        print(f"T={T}/{T_list[-1]}")
+        E_list = []
+        E2_list = []
+        for i in range(k):
+            S = MDsimulator(numStepsPerFrame=numStepsPerFrame, nsteps=nsteps, T=T, dt=dt, using_thermostat=True, thermostat_step=500)
+            S.simulate()
+            E_list.append(sum(S.etotList[N0:])/len(S.etotList[N0:]))
+            etot2list = [E**2 for E in S.etotList[N0:]]
+            E2_list.append(sum(etot2list[N0:])/len(etot2list[N0:]))
+        Cv_list.append((sum(E2_list)/len(E2_list) - (sum(E_list)/len(E_list))**2)/(kB*T**2))
+
+    plt.plot(T_list, Cv_list, label="Cv")
+    plt.xlabel("Temperatures (T)")
+    plt.ylabel("Heat capacity $C_v$")
+    plt.legend()
+    plt.show()
+
+def e_32e():
+    numStepsPerFrame = 1
+    T_list_log = np.logspace(np.log10(0.2), 0, 10)
+    T_list_lin = np.linspace(0.2, 1, 10)
+    T_list = np.unique(np.sort(np.concatenate((T_list_log, T_list_lin))))
+    dt = 0.01
+    nsteps = 10**4
+    N0 = 400
+
+    k = 5
+
+    p_func = lambda N, T, V: N*kB*T/V
+
+    p_list_1 = []
+
+    for T in T_list:
+        print(f"1: T={T}/{T_list[-1]}")
+        temp_list = []
+        for i in range(k):
+            S = MDsimulator(numStepsPerFrame=numStepsPerFrame, nsteps=nsteps, T=T, dt=dt, using_thermostat=True, thermostat_step=500)
+            S.simulate()
+            p = [(E_k - S.virialList[i])/S.area for i, E_k in enumerate(S.ekinList[N0:])]
+            temp_list.append(sum(p)/len(p))
+        p_list_1.append(sum(temp_list)/len(temp_list))
+
+    plt.plot(T_list, p_list_1, label=f"p, A={S.area}")
+    N = S.n
+    V = S.area
+    plt.plot(T_list, p_func(N, T_list, V), label=f"p for ideal gas A={S.area}")
+
+    p_list_2 = []
+
+    for T in T_list:
+        print(f"2: T={T}/{T_list[-1]}")
+        temp_list = []
+        for i in range(k):
+            S = MDsimulator(numStepsPerFrame=numStepsPerFrame, nsteps=nsteps, T=T, dt=dt, using_thermostat=True, thermostat_step=500, initial_spacing=1.12*2)
+            S.simulate()
+            p = [(E_k - S.virialList[i])/S.area for i, E_k in enumerate(S.ekinList[N0:])]
+            temp_list.append(sum(p)/len(p))
+        p_list_2.append(sum(temp_list)/len(temp_list))
+
+    plt.plot(T_list, p_list_2, label=f"p, A={S.area}")
+    N = S.n
+    V = S.area
+    plt.plot(T_list, p_func(N, T_list, V), label=f"p for ideal gas A={S.area}")
+
+    plt.legend()
+    plt.xlabel("Temperature (T)")
+    plt.ylabel("Pressure (p)")
+    plt.show()
 
 if __name__ == "__main__" :
     #e_32a()
     #e_32b()
-    e_32c()
+    #e_32c()
+    e_32d()
+    #e_32e()
