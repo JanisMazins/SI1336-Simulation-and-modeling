@@ -15,7 +15,7 @@ class LaplaceArea():
         b_down = 10*np.ones(9)
     ):
         if type(init_vals) in (int, float): 
-            self.grid = np.full((x_dim, y_dim), init_vals)
+            self.grid = np.full((x_dim, y_dim), init_vals, dtype=float)
         else:
             self.grid = init_vals
 
@@ -66,7 +66,21 @@ def plot_grid(grid):
 def e_41a():
     steps = 10000
 
-    L = LaplaceArea()
+    x_dim = 99
+    y_dim = 99
+    b_right = 10*np.ones(99)
+    b_up = 10*np.ones(99)
+    b_left = 10*np.ones(99)
+    b_down = 10*np.ones(99)
+
+    L = LaplaceArea(
+        x_dim = x_dim, 
+        y_dim = y_dim, 
+        b_right = b_right,
+        b_up = b_up,
+        b_left = b_left,
+        b_down = b_down
+    )
 
     for i in range(steps):
         L.step()
