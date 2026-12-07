@@ -116,7 +116,7 @@ def animate_grid(L, ms_per_frame=10):
     fig = plt.figure(figsize=(15, 13))
     ax = fig.add_subplot(111, projection='3d')
     surf = [None]
-    label = [None]
+    #label = [None]
 
     max_z = np.max(z_vals[:, 1:-1, 1:-1])
     min_z = np.min(z_vals[:, 1:-1, 1:-1])
@@ -128,21 +128,19 @@ def animate_grid(L, ms_per_frame=10):
     def update(i):
         if surf[0] is not None:
             surf[0].remove()
-        if label[0] is not None:
-            label[0].remove()
+        """if label[0] is not None:
+            label[0].remove()"""
 
         ax.set_aspect('equal')
 
         z = z_vals[i, :, :]
-
-        print(z.shape)
 
         surf[0] = ax.plot_surface(
             x, y, z,
             cmap='viridis',
             edgecolor='none'
         )
-        label[0] = fig.colorbar(surf[0], ax=ax, label='V(x, y)')
+        #label[0] = fig.colorbar(surf[0], ax=ax, label='V(x, y)')
         ax.set_title(f"Iteration={i}")
         return surf[0]
 
