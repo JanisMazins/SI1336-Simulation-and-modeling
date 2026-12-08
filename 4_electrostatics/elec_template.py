@@ -14,7 +14,7 @@ save_at = {1, 3, 5, 25, 50, 100}
 
 
 # The number of iterations
-nsteps = 100
+nsteps = 500
 
 # Initialize the grid to 0
 v = 9*np.ones((n+1, n+1))
@@ -30,7 +30,7 @@ for i in range(0,n+1):
     v[0,i] = 10.0
     v[n,i] = 10.0
     v[i,0] = 10.0
-    v[i,n] = 10.0
+    v[i,n] = 0
 
 fig = plt.figure()
 ax = fig.add_subplot(111)
