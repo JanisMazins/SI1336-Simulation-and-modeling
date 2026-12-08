@@ -1,20 +1,27 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import animation
+import os
 
-L = 10
+L = 19
 
 # The grid is n+1 points along x and y, including boundary points 0 and n
-n = 19
+n = 10
 
 # The grid spacing is L/n
 
+save_at = {1, 3, 5, 25, 50, 100}
+
+
 # The number of iterations
-nsteps = 200
+nsteps = 100
 
 # Initialize the grid to 0
 v = 9*np.ones((n+1, n+1))
 vnew = 9*np.ones((n+1, n+1))
+
+"""v[5, 5] = 4
+vnew[5, 5] = 4"""
 
 ans = np.full((n+1, n+1), 10, dtype=float)
 
@@ -24,8 +31,6 @@ for i in range(0,n+1):
     v[n,i] = 10.0
     v[i,0] = 10.0
     v[i,n] = 10.0
-
-
 
 fig = plt.figure()
 ax = fig.add_subplot(111)
@@ -59,36 +64,37 @@ def update(step):
     # the correct number of steps 
     if step > 0:
         relax(n, v, checker)
-        accuracy = get_error(v, ans)
-        print(accuracy)
-        if 0 < accuracy < 0.01:
-            return
+        """rel_error = get_error(v, ans)
+        print(rel_error)
+        if 0 < rel_error < 0.01:
+            return"""
+
+    if step in save_at:
+        fig.savefig(os.getcwd() + "\\figures\\4.1a\\" + f"frame_{step:04d}.png", dpi=200)
     
     im.set_array(v)
     return im,
 
-def get_error(v, ans, e_type="accuracy"):
-    max_error = 0
+def get_error(v, ans, e_type="rel"):
+    abs_error = 0
     max_error_coords = (None, None)
     for j in range(v.shape[0]):
         for i in range(v.shape[1]):
             error = abs(ans[j, i] - v[j, i])
-            if error > max_error:
-                max_error = error
+            if error > abs_error:
+                abs_error = error
                 max_error_coords = (j, i)
-    if e_type == "numerical":
-        return max_error
-    elif e_type == "accuracy":
-        accuracy = max_error/ans[max_error_coords[0], max_error_coords[1]]
-        return accuracy
+    if e_type == "abs":
+        return abs_error
+    elif e_type == "rel":
+        rel_error = abs_error/ans[max_error_coords[0], max_error_coords[1]]
+        return rel_error
 
 
 
 # we generate nsteps+1 frames, because frame=0 is skipped (see above)
 
-def e_41a():
-    anim = animation.FuncAnimation(fig, update, frames=nsteps+1, interval=200, blit=True, repeat=True)
-    plt.show()
 
-if __name__ == "__main__":
-    e_41a()
+anim = animation.FuncAnimation(fig, update, frames=nsteps+1, interval=200, blit=True, repeat=False)
+plt.show()
+
