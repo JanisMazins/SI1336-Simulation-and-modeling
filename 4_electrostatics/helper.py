@@ -1,6 +1,7 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
-def get_ans(btype, L, n, reltol=10**-6):
+def get_ans(btype, L, n, reltol=10**-6, print_m=False):
     def eval_105105(x, y, m, L):
             pi = np.pi
             return 20/(m*pi)*np.cosh(m*pi/L*(y - L/2))/np.cosh(m*pi/2)*np.sin(m*pi*x/L)
@@ -24,7 +25,8 @@ def get_ans(btype, L, n, reltol=10**-6):
     m = 1
     temp = np.full((n+1, n+1), np.inf, dtype=float)
     while np.linalg.norm((temp - ans).ravel(), np.inf)/np.linalg.norm(ans.ravel(), np.inf) > reltol:
-        print(f"m={m}")
+        if print_m:
+            print(f"m={m}")
         temp = ans.copy()
         for j in range(1, n):
             for i in range(1, n):
@@ -47,3 +49,27 @@ def get_error(v, ans, e_type="rel"):
     elif e_type == "rel":
         rel_error = abs_error/ans[max_error_coords[0], max_error_coords[1]]
         return rel_error
+
+def plot_grid(n, z_vals, below=False):
+    
+    x, y = np.meshgrid(
+    np.linspace(0, n - 1, n),
+    np.linspace(0, n - 1, n)
+    )
+
+    fig = plt.figure(figsize=(9, 7))
+    ax = plt.axes(projection='3d')
+
+    surf = ax.plot_surface(x, y, z_vals, cmap='viridis', alpha=0.8)
+
+    ax.set_zticks([])
+    fig.colorbar(surf, ax=ax, label='V(x, y)')
+    ax.set_aspect('equal')
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+
+    if below:
+        ax.view_init(elev=-90, azim=-90) #elev=25, azim=52 for 0101010
+
+    fig.tight_layout()
+    plt.show()

@@ -3,31 +3,7 @@ import matplotlib.pyplot as plt
 from matplotlib import animation
 import os
 import copy
-from helper import get_ans, get_error
-
-def plot_grid(n, z_vals, below=False):
-    
-    x, y = np.meshgrid(
-    np.linspace(0, n - 1, n),
-    np.linspace(0, n - 1, n)
-    )
-
-    fig = plt.figure(figsize=(9, 7))
-    ax = plt.axes(projection='3d')
-
-    surf = ax.plot_surface(x, y, z_vals, cmap='viridis', alpha=0.8)
-
-    ax.set_zticks([])
-    fig.colorbar(surf, ax=ax, label='V(x, y)')
-    ax.set_aspect('equal')
-    ax.set_xlabel("x")
-    ax.set_ylabel("y")
-
-    if below:
-        ax.view_init(elev=-90, azim=-90) #elev=25, azim=52 for 0101010
-
-    fig.tight_layout()
-    plt.show()
+from helper import get_ans, get_error, plot_grid
 
 #-----------------------------------------
 """
@@ -86,8 +62,10 @@ def update(step):
 #-----------------------------------------
 
 def get_equipotential():
-    ans = get_ans("0101010", 10, 10, reltol=10**-16)
-    plot_grid(11, ans, below=True)
+    L = 100
+    n = 100
+    ans = get_ans("0101010", L, n, reltol=10**-16)
+    plot_grid(n + 1, ans, below=False)
     return
 
 def get_sim_equipotential():
