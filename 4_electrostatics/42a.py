@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 from matplotlib import animation
 import os
 import copy
+from helper import get_ans, get_error
 
 # perform one step of relaxation
 def relax_new(n, v, vnew, checker):
@@ -19,8 +20,6 @@ def relax_old(n, v, vnew, checker):
                 if (x*(n+1) + y) % checker == check:
                     vnew[x,y] = (v[x-1][y] + v[x+1][y] + v[x][y-1] + v[x][y+1])*0.25
 
-        # Copy back the new values to v
-        # Note that you can directly store in v instead of vnew with Gauss-Seidel or checkerboard
         for x in range(1,n):
             for y in range(1,n):
                 if (x*(n+1) + y) % checker == check:
@@ -29,10 +28,7 @@ def relax_old(n, v, vnew, checker):
 def update(step):
     print(f"step: {step}")
     global n, v, checker
-
-    # FuncAnimation calls update several times with step=0,
-    # so we needs to skip the update with step=0 to get
-    # the correct number of steps 
+    
     if step > 0:
         relax(n, v, checker)
         rel_error = get_error(v, ans)
@@ -43,26 +39,6 @@ def update(step):
     
     im.set_array(v)
     return im,
-
-def get_error(v, ans, e_type="rel"):
-    abs_error = 0
-    max_error_coords = (None, None)
-    for j in range(v.shape[0]):
-        for i in range(v.shape[1]):
-            error = abs(ans[j, i] - v[j, i])
-            if error > abs_error:
-                abs_error = error
-                max_error_coords = (j, i)
-    if e_type == "abs":
-        return abs_error
-    elif e_type == "rel":
-        rel_error = abs_error/ans[max_error_coords[0], max_error_coords[1]]
-        return rel_error
-
-
-
-# we generate nsteps+1 frames, because frame=0 is skipped (see above)
-
 
 def animation():
     L = 19
@@ -102,9 +78,18 @@ def rel_tol_plot():
     vnewtemp = 9*np.zeros((n+1, n+1))
     vnewtemp[5,5] = 4
 
-    v_list = [vtemp]
-    vnew_list = [vnewtemp]
-    ans_list = [np.full((n+1, n+1), 10, dtype=float)]
+    v_list = [vtemp, 
+    9*np.zeros((n+1, n+1))
+    ]
+
+    vnew_list = [vnewtemp, 
+    9*np.zeros((n+1, n+1))
+    ]
+
+    ans_list = [np.full((n+1, n+1), 10, dtype=float), 
+    np.full((n+1, n+1), 10, dtype=float)
+    ]
+
     relax_list = [relax_old, relax_new]
     boundary_list = ["10"]
 
@@ -132,8 +117,11 @@ def rel_tol_plot():
             rel_tol_lists.append(temp_rel_error_list)
 
     legends = ["Simple relaxation", "Modified relaxation"]
-    for i in range(len(v_list)*len(relax_list)):
-        plt.plot(frame_list, rel_tol_lists[i], label=legends[i])
+    titles = ["Initial values in 4.1 b)"]
+    for i in range(len(v_list)):
+        plt.figure(titles[i])
+        for j in range(len(relax_list)):
+            plt.plot(frame_list, rel_tol_lists[j], label=legends[j])
     plt.xlabel("Step number")
     plt.ylabel("Relative error")
     plt.legend()

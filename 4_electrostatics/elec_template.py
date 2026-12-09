@@ -27,10 +27,10 @@ ans = np.full((n+1, n+1), 10, dtype=float)
 
 # Set the boundary conditions
 for i in range(0,n+1):
-    v[0,i] = 10.0
+    v[0,i] = 0.0
     v[n,i] = 10.0
     v[i,0] = 10.0
-    v[i,n] = 0
+    v[i,n] = 10.0
 
 fig = plt.figure()
 ax = fig.add_subplot(111)

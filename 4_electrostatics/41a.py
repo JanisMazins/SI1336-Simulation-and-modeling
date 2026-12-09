@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from helper import get_error
 
 def relax(n, v, vnew, checker):
     for check in range(0,checker):
@@ -14,21 +15,6 @@ def relax(n, v, vnew, checker):
             for y in range(1,n):
                 if (x*(n+1) + y) % checker == check:
                     v[x,y] = vnew[x,y]
-
-def get_error(v, ans, e_type="rel"):
-    abs_error = 0
-    max_error_coords = (None, None)
-    for j in range(v.shape[0]):
-        for i in range(v.shape[1]):
-            error = abs(ans[j, i] - v[j, i])
-            if error > abs_error:
-                abs_error = error
-                max_error_coords = (j, i)
-    if e_type == "abs":
-        return abs_error
-    elif e_type == "rel":
-        rel_error = abs_error/ans[max_error_coords[0], max_error_coords[1]]
-        return rel_error
 
 max_n = 52
 n_list = list(range(3,max_n))
