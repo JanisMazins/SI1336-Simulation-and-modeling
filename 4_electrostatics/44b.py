@@ -83,12 +83,12 @@ def main():
     plot_grid(n+1, v)
 
 def check_with_sites():
-    #sites = ((4, 10), (0, 3), (0, 4), (0, 5), (0, 6)) #(3, 5)
-    sites = ((3, 0), (4, 0), (5, 0), (6, 0), (7, 0)) #(5, 3)
+    sites = ((4, 10), (0, 3), (0, 4), (0, 5), (0, 6)) #(3, 5)
+    #sites = ((3, 0), (4, 0), (5, 0), (6, 0), (7, 0)) #(5, 3)
     #sites = ((3, 0), (4, 0), (5, 0), (6, 0), (7, 0)) #test
     L = 10
     n = 10
-    site_to_check = (5, 3)
+    site_to_check = (3, 5)
 
     with open("G.pkl", "rb") as f:
         G = pickle.load(f)
