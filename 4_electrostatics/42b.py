@@ -158,8 +158,8 @@ def rel_tol_plot():
             plt.loglog(frame_list, rel_tol_lists[ii], label=legends[j])
             ii += 1
         plt.legend()
-    plt.xlabel("Step number")
-    plt.ylabel("Relative error")
+        plt.xlabel("Step number")
+        plt.ylabel("Relative error")
     plt.show()
 
 

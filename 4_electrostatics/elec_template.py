@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import animation
 import os
+from helper import get_error
 
 L = 19
 
@@ -75,26 +76,7 @@ def update(step):
     im.set_array(v)
     return im,
 
-def get_error(v, ans, e_type="rel"):
-    abs_error = 0
-    max_error_coords = (None, None)
-    for j in range(v.shape[0]):
-        for i in range(v.shape[1]):
-            error = abs(ans[j, i] - v[j, i])
-            if error > abs_error:
-                abs_error = error
-                max_error_coords = (j, i)
-    if e_type == "abs":
-        return abs_error
-    elif e_type == "rel":
-        rel_error = abs_error/ans[max_error_coords[0], max_error_coords[1]]
-        return rel_error
-
-
-
 # we generate nsteps+1 frames, because frame=0 is skipped (see above)
-
 
 anim = animation.FuncAnimation(fig, update, frames=nsteps+1, interval=200, blit=True, repeat=False)
 plt.show()
-
