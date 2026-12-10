@@ -1,25 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib import animation
-import os
-from helper import get_error, plot_grid, get_ans
+from helper import get_ans, walk
 import random
-
-def walk(x, y):
-    n = random.randint(0, 3)
-
-    match n:
-        case 0:
-            x += 1
-        case 1:
-            x -= 1
-        case 2:
-            y += 1
-        case 3:
-            y -= 1
-
-    return x, y
-
 
 def hist_plots():
     L = 10
@@ -117,7 +99,7 @@ def hist_plots():
 def convergence_plots():
     L = 10
     n = 10
-    m_vals = np.linspace(1, 100, 101).astype(int)
+    m_vals = np.linspace(1, 100, 51).astype(int)
     x0_list = ((int(n/2), int(n/2)), 
     (int(n/2), int(n/3)), 
     (int(n/2), int(n/2.5)),
@@ -130,7 +112,7 @@ def convergence_plots():
     (int(n/5), int(n/2)),
     (int(n/10), int(n/2))
     )"""
-    k = 250
+    k = 1000
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
     v_b = np.empty((n+1, n+1))
 

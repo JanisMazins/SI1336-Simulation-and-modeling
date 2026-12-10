@@ -2,24 +2,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import animation
 import os
-from helper import get_error, plot_grid, get_ans
+from helper import get_error, plot_grid, get_ans, walk
 import random
-
-def walk(x, y):
-    n = random.randint(0, 3)
-
-    match n:
-        case 0:
-            x += 1
-        case 1:
-            x -= 1
-        case 2:
-            y += 1
-        case 3:
-            y -= 1
-
-    return x, y
-
 
 def main():
     L = 10

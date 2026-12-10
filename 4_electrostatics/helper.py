@@ -1,5 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import random
 
 def get_ans(btype, L, n, reltol=10**-6, print_m=False):
     def eval_105105(x, y, m, L):
@@ -73,3 +74,18 @@ def plot_grid(n, z_vals, below=False):
 
     fig.tight_layout()
     plt.show()
+
+def walk(x, y):
+    n = random.randint(0, 3)
+
+    match n:
+        case 0:
+            x += 1
+        case 1:
+            x -= 1
+        case 2:
+            y += 1
+        case 3:
+            y -= 1
+
+    return x, y
